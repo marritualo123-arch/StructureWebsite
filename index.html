@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLATEN — Custom Print Co.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14151a;
+    --ink-soft:#2a2c34;
+    --paper:#ece6d6;
+    --paper-2:#e2dac4;
+    --cyan:#00aeef;
+    --magenta:#e31c79;
+    --yellow:#ffd400;
+    --accent:#ff5a1f;
+    --line: rgba(20,21,26,0.16);
+    --max: 1180px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{ background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,.display{ font-family:'Anton',sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:0.01em; line-height:0.95; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{ max-width:var(--max); margin:0 auto; padding:0 28px; }
+  .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .eyebrow::before{ content:''; width:18px; height:1px; background:var(--accent); display:inline-block; }
+
+  .reg{ position:absolute; width:22px; height:22px; opacity:0.55; }
+  .reg svg{ width:100%; height:100%; }
+  .reg.tl{ top:14px; left:14px; } .reg.tr{ top:14px; right:14px; }
+  .reg.bl{ bottom:14px; left:14px; } .reg.br{ bottom:14px; right:14px; }
+  section, header, footer { position:relative; }
+
+  header.site{ position:sticky; top:0; z-index:50; background:rgba(236,230,214,0.94); backdrop-filter: blur(6px); border-bottom:1px solid var(--line); }
+  .nav{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; max-width:var(--max); margin:0 auto; gap:16px; }
+  .brand{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .brand-mark{ width:30px; height:30px; border:2px solid var(--ink); border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; }
+  .brand-mark::before, .brand-mark::after{ content:''; position:absolute; background:var(--ink); }
+  .brand-mark::before{ width:14px; height:2px; } .brand-mark::after{ width:2px; height:14px; }
+  .brand-name{ font-family:'Anton',sans-serif; font-size:20px; letter-spacing:0.03em; }
+  nav.links{ display:flex; gap:2px; align-items:center; flex-wrap:wrap; }
+  nav.links button{ font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.05em; text-transform:uppercase; background:none; border:none; cursor:pointer; color:var(--ink); padding:9px 12px; border-radius:3px; transition:background 0.15s; white-space:nowrap; }
+  nav.links button:hover{ background:rgba(20,21,26,0.07); }
+  nav.links button.active{ background:var(--ink); color:var(--paper); }
+  .cta-btn{ font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; background:var(--accent); color:var(--paper); border:none; padding:11px 18px; border-radius:3px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:transform 0.15s ease, box-shadow 0.15s ease; flex-shrink:0; }
+  .cta-btn:hover{ transform:translateY(-1px); box-shadow:0 4px 0 0 var(--ink); }
+
+  .page{ display:none; }
+  .page.active{ display:block; animation:fade 0.35s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .hero{ background:var(--ink); color:var(--paper); padding:90px 0 70px; overflow:hidden; }
+  .hero .wrap{ display:grid; grid-template-columns:1.15fr 0.85fr; gap:50px; align-items:center; }
+  .hero h1{ font-size:clamp(40px,6vw,76px); color:var(--paper); }
+  .hero h1 .hl{ color:var(--accent); }
+  .hero p.lead{ margin-top:20px; max-width:460px; font-size:17px; color:rgba(236,230,214,0.75); }
+  .hero .cta-row{ margin-top:34px; display:flex; gap:14px; flex-wrap:wrap; }
+  .ghost-btn{ font-family:'JetBrains Mono',monospace; font-size:12.5px; letter-spacing:0.05em; text-transform:uppercase; border:1px solid rgba(236,230,214,0.4); color:var(--paper); padding:11px 18px; border-radius:3px; background:none; cursor:pointer; }
+  .proof{ position:relative; aspect-ratio: 1/1.05; background: radial-gradient(circle at 30% 30%, rgba(0,174,239,0.35), transparent 45%), radial-gradient(circle at 65% 60%, rgba(227,28,121,0.32), transparent 45%), radial-gradient(circle at 45% 80%, rgba(255,212,0,0.28), transparent 45%), var(--ink-soft); border:1px solid rgba(236,230,214,0.25); border-radius:6px; }
+  .proof .swatch-row{ position:absolute; bottom:16px; left:16px; display:flex; gap:6px; }
+  .proof .swatch{ width:16px; height:16px; border-radius:50%; border:1px solid rgba(236,230,214,0.4); }
+  .proof .tag{ position:absolute; top:16px; right:16px; font-family:'JetBrains Mono',monospace; font-size:11px; color:rgba(236,230,214,0.7); text-align:right; line-height:1.6; }
+  .proof .crosshair{ position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:120px; height:120px; opacity:0.4; }
+
+  section.block{ padding:78px 0; border-bottom:1px solid var(--line); }
+  section.block.tight{ padding:60px 0; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-bottom:44px; flex-wrap:wrap; }
+  .section-head h2{ font-size:clamp(28px,3.4vw,42px); }
+  .section-head p{ max-width:380px; color:var(--ink-soft); font-size:15px; }
+
+  /* advantages */
+  .adv-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--line); border:1px solid var(--line); }
+  .adv{ background:var(--paper); padding:28px 26px; }
+  .adv .mark{ width:20px; height:20px; margin-bottom:16px; opacity:0.8; }
+  .adv h3{ font-size:18px; font-family:'Inter',sans-serif; font-weight:700; text-transform:none; margin-bottom:8px; }
+  .adv p{ font-size:14px; color:var(--ink-soft); }
+
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:2px; background:var(--line); border:1px solid var(--line); }
+  .step{ background:var(--paper); padding:28px 24px; }
+  .step .num{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--accent); margin-bottom:16px; }
+  .step h3{ font-size:17px; margin-bottom:8px; text-transform:none; font-family:'Inter',sans-serif; font-weight:700; }
+  .step p{ font-size:13.5px; color:var(--ink-soft); }
+
+  .feat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .feat-card{ border:1px solid var(--line); border-radius:6px; overflow:hidden; background:#f4f0e4; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease; }
+  .feat-card:hover{ transform:translateY(-4px); box-shadow:0 10px 24px -12px rgba(20,21,26,0.35); }
+  .feat-swatch{ height:150px; position:relative; }
+  .feat-info{ padding:16px 18px 20px; }
+  .feat-info .cat{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); }
+  .feat-info h3{ margin-top:6px; font-family:'Inter',sans-serif; font-weight:700; font-size:17px; text-transform:none; }
+  .feat-info .price{ margin-top:8px; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft); }
+
+  .portfolio-grid{ display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:110px; gap:10px; }
+  .p-item{ border-radius:4px; position:relative; overflow:hidden; }
+  .p-item span{ position:absolute; bottom:8px; left:10px; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:rgba(236,230,214,0.85); text-transform:uppercase; letter-spacing:0.04em; }
+  .p-item.a{ grid-column:span 2; grid-row:span 2; }
+  .p-item.b, .p-item.c, .p-item.d, .p-item.e, .p-item.f{ grid-column:span 2; }
+
+  .product-layout{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px; align-items:start; }
+  .model-visual{ aspect-ratio:4/5; border-radius:8px; position:relative; overflow:hidden; border:1px solid var(--line); }
+  .model-visual .reg{ opacity:0.7; }
+  .model-visual .label{ position:absolute; bottom:20px; left:20px; font-family:'JetBrains Mono',monospace; color:rgba(236,230,214,0.9); font-size:12px; }
+  .field-title{ font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:12px; margin-top:28px; }
+  .field-title:first-child{ margin-top:0; }
+  .product-title{ font-size:clamp(30px,3.6vw,48px); margin-bottom:8px; }
+  .product-sub{ color:var(--ink-soft); font-size:15px; margin-bottom:6px; }
+  .product-brand{ font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ink-soft); }
+  .color-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .dot{ width:26px; height:26px; border-radius:50%; border:1px solid var(--line); position:relative; cursor:pointer; }
+  .dot::after{ content:attr(data-name); position:absolute; bottom:-22px; left:50%; transform:translateX(-50%); font-family:'JetBrains Mono',monospace; font-size:9.5px; white-space:nowrap; opacity:0; transition:opacity .15s; }
+  .dot:hover::after{ opacity:0.7; }
+  .size-row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .size-chip{ font-family:'JetBrains Mono',monospace; font-size:12.5px; border:1px solid var(--ink); padding:6px 12px; border-radius:3px; }
+  .print-options{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .print-opt{ border:1px solid var(--line); border-radius:5px; padding:14px 16px; }
+  .print-opt .name{ font-weight:700; font-size:14.5px; }
+  .print-opt .desc{ font-size:12.5px; color:var(--ink-soft); margin-top:4px; }
+  .price-block{ margin-top:30px; display:flex; align-items:baseline; gap:12px; }
+  .price-block .amount{ font-family:'Anton',sans-serif; font-size:38px; }
+  .price-block .unit{ font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--ink-soft); }
+  .quote-link-btn{ margin-top:28px; }
+
+  .quote-layout{ display:grid; grid-template-columns:0.55fr 1fr; gap:60px; }
+  .quote-side h2{ font-size:clamp(30px,3.6vw,44px); }
+  .quote-side p{ margin-top:16px; color:var(--ink-soft); font-size:15px; max-width:380px; }
+  .quote-meta{ margin-top:36px; display:flex; flex-direction:column; gap:18px; }
+  .quote-meta .m-item{ display:flex; gap:14px; align-items:flex-start; }
+  .quote-meta .m-mark{ width:20px; height:20px; flex-shrink:0; margin-top:2px; }
+  .quote-meta .m-text b{ display:block; font-size:14px; margin-bottom:2px; }
+  .quote-meta .m-text span{ font-size:13px; color:var(--ink-soft); }
+
+  form.quote-form{ display:flex; flex-direction:column; gap:26px; }
+  .form-section{ border:1px solid var(--line); border-radius:8px; padding:26px 28px; background:rgba(255,255,255,0.35); }
+  .form-section .fs-title{ font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+  .form-section .fs-title::after{ content:''; flex:1; height:1px; background:var(--line); }
+  .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field.full{ grid-column:1/-1; }
+  .field label{ font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .field input, .field select, .field textarea{ font-family:'Inter',sans-serif; font-size:14.5px; border:1px solid var(--line); border-radius:4px; padding:11px 12px; background:var(--paper); color:var(--ink); }
+  .field input:focus, .field select:focus, .field textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  .field textarea{ resize:vertical; min-height:70px; }
+  .chip-select{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip-select label{ font-family:'JetBrains Mono',monospace; font-size:12px; border:1px solid var(--line); border-radius:20px; padding:7px 14px; cursor:pointer; display:flex; align-items:center; gap:6px; color:var(--ink-soft); }
+  .chip-select input{ accent-color:var(--accent); }
+  .upload-drop{ border:1.5px dashed var(--line); border-radius:6px; padding:26px; text-align:center; font-size:13.5px; color:var(--ink-soft); cursor:pointer; }
+  .upload-drop b{ color:var(--ink); }
+  .submit-btn{ align-self:flex-start; font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:0.05em; text-transform:uppercase; background:var(--ink); color:var(--paper); border:none; padding:15px 30px; border-radius:4px; cursor:pointer; }
+  .submit-btn:hover{ background:var(--accent); }
+  .form-note{ font-size:12px; color:var(--ink-soft); margin-top:-8px; }
+
+  footer.site{ background:var(--ink); color:rgba(236,230,214,0.7); padding:50px 0 30px; }
+  footer .wrap{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+  footer .f-brand{ display:flex; align-items:center; gap:10px; color:var(--paper); }
+  footer nav{ display:flex; gap:20px; font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; flex-wrap:wrap; }
+  footer .f-bottom{ margin-top:30px; font-family:'JetBrains Mono',monospace; font-size:11px; opacity:0.5; border-top:1px solid rgba(236,230,214,0.15); padding-top:20px; }
+
+  @media (max-width:900px){
+    nav.links{ display:none; }
+    .hero .wrap{ grid-template-columns:1fr; }
+    .adv-row{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:1fr; }
+    .feat-grid{ grid-template-columns:1fr 1fr; }
+    .portfolio-grid{ grid-template-columns:repeat(3,1fr); }
+    .product-layout{ grid-template-columns:1fr; }
+    .print-options{ grid-template-columns:1fr; }
+    .quote-layout{ grid-template-columns:1fr; }
+    .form-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="nav">
+    <div class="brand"><div class="brand-mark"></div><div class="brand-name">PLATEN</div></div>
+    <nav class="links">
+      <button class="nav-btn active" data-page="home">Home</button>
+      <button class="nav-btn" data-page="men">Men</button>
+      <button class="nav-btn" data-page="women">Women</button>
+      <button class="nav-btn" data-page="junior">Junior</button>
+      <button class="nav-btn" data-page="caps">Caps</button>
+    </nav>
+    <button class="cta-btn" onclick="goTo('quote')">Request a Quote →</button>
+  </div>
+</header>
+
+<!-- ============== HOME ============== -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow" style="color:var(--yellow)">Small-run print shop</div>
+        <h1>Custom prints,<br><span class="hl">dialed&nbsp;in.</span></h1>
+        <p class="lead">We print men's, women's, junior, and cap runs on garments we trust — simple ordering, reliable quality, and pricing that stays competitive at small quantities.</p>
+        <div class="cta-row">
+          <button class="cta-btn" onclick="goTo('quote')">Request a quote →</button>
+          <button class="ghost-btn" onclick="goTo('men')">See our products</button>
+        </div>
+      </div>
+      <div class="proof">
+        <div class="reg tl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+        <div class="reg br"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+        <div class="crosshair"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#ece6d6" stroke-width="1" fill="none"/><line x1="12" y1="0" x2="12" y2="24" stroke="#ece6d6" stroke-width="0.8"/><line x1="0" y1="12" x2="24" y2="12" stroke="#ece6d6" stroke-width="0.8"/></svg></div>
+        <div class="tag">PROOF 01<br>4-COLOR SEP</div>
+        <div class="swatch-row">
+          <div class="swatch" style="background:var(--cyan)"></div>
+          <div class="swatch" style="background:var(--magenta)"></div>
+          <div class="swatch" style="background:var(--yellow)"></div>
+          <div class="swatch" style="background:var(--ink)"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- main advantages -->
+  <section class="block tight">
+    <div class="wrap">
+      <div class="adv-row">
+        <div class="adv">
+          <div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div>
+          <h3>Simple ordering</h3>
+          <p>Pick a product, tell us quantity, sizes and colors — no account, no confusing catalog.</p>
+        </div>
+        <div class="adv">
+          <div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div>
+          <h3>Reliable quality</h3>
+          <p>One trusted model per line, tested inks, and a mockup you approve before anything is printed.</p>
+        </div>
+        <div class="adv">
+          <div class="mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div>
+          <h3>Competitive pricing</h3>
+          <p>Straightforward starting prices per line, honest about what changes them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- main products shown immediately -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Our products</h2>
+        <p>Four lines. Each one keeps to a simple structure — one model, popular colors, sizes, and a starting price.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat-card" onclick="goTo('men')">
+          <div class="feat-swatch" style="background:linear-gradient(135deg,#2a2c34,#14151a)"></div>
+          <div class="feat-info"><div class="cat mono">Men</div><h3>Heavyweight Tee</h3><div class="price mono">from ₱349</div></div>
+        </div>
+        <div class="feat-card" onclick="goTo('women')">
+          <div class="feat-swatch" style="background:linear-gradient(135deg,#e31c79,#7a0e3f)"></div>
+          <div class="feat-info"><div class="cat mono">Women</div><h3>Fitted Crop Tee</h3><div class="price mono">from ₱369</div></div>
+        </div>
+        <div class="feat-card" onclick="goTo('junior')">
+          <div class="feat-swatch" style="background:linear-gradient(135deg,#00aeef,#0a5c8f)"></div>
+          <div class="feat-info"><div class="cat mono">Junior</div><h3>Youth Tee</h3><div class="price mono">from ₱299</div></div>
+        </div>
+        <div class="feat-card" onclick="goTo('caps')">
+          <div class="feat-swatch" style="background:linear-gradient(135deg,#ffd400,#b98f00)"></div>
+          <div class="feat-info"><div class="cat mono">Caps</div><h3>Structured 6-Panel</h3><div class="price mono">from ₱279</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- how to order -->
+  <section class="block">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How to order</h2>
+        <p>Six steps, start to finish.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="num mono">01</div><h3>Choose the product</h3><p>Pick men's, women's, junior, or caps.</p></div>
+        <div class="step"><div class="num mono">02</div><h3>Select quantity, sizes & colors</h3><p>Rough numbers are fine to start.</p></div>
+        <div class="step"><div class="num mono">03</div><h3>Upload your design</h3><p>Or request design assistance — we'll help.</p></div>
+        <div class="step"><div class="num mono">04</div><h3>Receive & approve the quotation</h3><p>Clear pricing, no surprises later.</p></div>
+        <div class="step"><div class="num mono">05</div><h3>Approve the sample or mockup</h3><p>Nothing goes to press until you say go.</p></div>
+        <div class="step"><div class="num mono">06</div><h3>Production & delivery</h3><p>We print, pack, and get it to you.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- portfolio -->
+  <section class="block tight" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Portfolio</h2>
+        <p>A small selection of our best completed projects — clear photos, strong examples of what we can produce.</p>
+      </div>
+      <div class="portfolio-grid">
+        <div class="p-item a" style="background:linear-gradient(160deg,#14151a,#3a3d47)"><span>Barangay fun run · 120 pcs</span></div>
+        <div class="p-item b" style="background:linear-gradient(160deg,#00aeef,#065e8c)"><span>Call center anniversary</span></div>
+        <div class="p-item c" style="background:linear-gradient(160deg,#e31c79,#7a0e3f)"><span>Women's league jersey</span></div>
+        <div class="p-item d" style="background:linear-gradient(160deg,#ffd400,#a67d00)"><span>6-panel cap, embroidered</span></div>
+        <div class="p-item e" style="background:linear-gradient(160deg,#ff5a1f,#a03510)"><span>Youth basketball camp</span></div>
+        <div class="p-item f" style="background:linear-gradient(160deg,#2a2c34,#14151a)"><span>Church volunteer shirt</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============== MEN ============== -->
+<div class="page" id="page-men">
+  <section class="block tight">
+    <div class="wrap">
+      <div class="product-layout">
+        <div class="model-visual" style="background:linear-gradient(160deg,#2a2c34,#14151a)">
+          <div class="reg tl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+          <div class="reg br"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+          <div class="label mono">MODEL — MEN'S HEAVYWEIGHT TEE</div>
+        </div>
+        <div>
+          <div class="eyebrow">Men's T-Shirts</div>
+          <h3 class="product-title">Heavyweight Tee</h3>
+          <p class="product-sub">Our one reliable men's brand and main model — 240gsm ringspun cotton, holds a print flat with almost no shrink.</p>
+          <div class="product-brand">BRAND — GILDAN HEAVY COTTON (or house brand once confirmed)</div>
+
+          <h3 class="field-title mono">Most popular colors</h3>
+          <div class="color-row">
+            <div class="dot" style="background:#14151a" data-name="Black"></div>
+            <div class="dot" style="background:#ece6d6" data-name="Natural"></div>
+            <div class="dot" style="background:#3a4a63" data-name="Navy"></div>
+            <div class="dot" style="background:#6b7280" data-name="Heather"></div>
+          </div>
+
+          <h3 class="field-title mono">Available sizes</h3>
+          <div class="size-row">
+            <div class="size-chip">S</div><div class="size-chip">M</div><div class="size-chip">L</div>
+            <div class="size-chip">XL</div><div class="size-chip">2XL</div><div class="size-chip">3XL</div>
+          </div>
+
+          <h3 class="field-title mono">Printing options</h3>
+          <div class="print-options">
+            <div class="print-opt"><div class="name">Screen print</div><div class="desc">1–4 colors, front or back</div></div>
+            <div class="print-opt"><div class="name">DTF transfer</div><div class="desc">Full color, any placement</div></div>
+          </div>
+
+          <div class="price-block"><div class="amount">₱349</div><div class="unit">starting / piece</div></div>
+          <button class="cta-btn quote-link-btn" onclick="goTo('quote')">Request a quote for this →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============== WOMEN ============== -->
+<div class="page" id="page-women">
+  <section class="block tight">
+    <div class="wrap">
+      <div class="product-layout">
+        <div class="model-visual" style="background:linear-gradient(160deg,#e31c79,#5c0c2f)">
+          <div class="reg tl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+          <div class="reg br"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+          <div class="label mono">MODEL — WOMEN'S FITTED CROP TEE</div>
+        </div>
+        <div>
+          <div class="eyebrow">Women's T-Shirts</div>
+          <h3 class="product-title">Fitted Crop Tee</h3>
+          <p class="product-sub">Our one reliable women's model — 180gsm combed cotton, tailored cut, top seller for event and dance-team runs.</p>
+
+          <h3 class="field-title mono">Most popular colors</h3>
+          <div class="color-row">
+            <div class="dot" style="background:#14151a" data-name="Black"></div>
+            <div class="dot" style="background:#f2eee2" data-name="White"></div>
+            <div class="dot" style="background:#c9879b" data-name="Dusty Rose"></div>
+            <div class="dot" style="background:#8a9a8e" data-name="Sage"></div>
+          </div>
+
+          <h3 class="field-title mono">Available sizes</h3>
+          <div class="size-row">
+            <div class="size-chip">XS</div><div class="size-chip">S</div><div class="size-chip">M</div>
+            <div class="size-chip">L</div><div class="size-chip">XL</div>
+          </div>
+
+          <h3 class="field-title mono">Printing options</h3>
+          <div class="print-options">
+            <div class="print-opt"><div class="name">Screen print</div><div class="desc">1–4 colors, front or back</div></div>
+            <div class="print-opt"><div class="name">DTF transfer</div><div class="desc">Full color, any placement</div></div>
+          </div>
+
+          <div class="price-block"><div class="amount">₱369</div><div class="unit">starting / piece</div></div>
+          <button class="cta-btn quote-link-btn" onclick="goTo('quote')">Request a quote for this →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============== JUNIOR ============== -->
+<div class="page" id="page-junior">
+  <section class="block tight">
+    <div class="wrap">
+      <div class="product-layout">
+        <div class="model-visual" style="background:linear-gradient(160deg,#00aeef,#04456b)">
+          <div class="reg tl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+          <div class="reg br"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#ece6d6" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#ece6d6" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#ece6d6" stroke-width="1.2"/></svg></div>
+          <div class="label mono">MODEL — YOUTH TEE</div>
+        </div>
+        <div>
+          <div class="eyebrow">Junior T-Shirts</div>
+          <h3 class="product-title">Youth Tee</h3>
+          <p class="product-sub">Our one reliable junior model — 190gsm cotton, kid-friendly fit, popular for school events and youth camps.</p>
+
+          <h3 class="field-title mono">Popular colors</h3>
+          <div class="color-row">
+            <div class="dot" style="background:#14151a" data-name="Black"></div>
+            <div class="dot" style="background:#f2eee2" data-name="White"></div>
+            <div class="dot" style="background:#00aeef" data-name="Sky"></div>
+            <div class="dot" style="background:#ffd400" data-name="Yellow"></div>
+          </div>
+
+          <h3 class="field-title mono">Available sizes</h3>
+          <div class="size-row">
+            <div class="size-chip">XS (4-6)</div><div class="size-chip">S (8-10)</div>
+            <div class="size-chip">M (12-14)</div><div class="size-chip">L (16)</div>
+          </div>
+
+          <h3 class="field-title mono">Printing options</h3>
+          <div class="print-options">
+            <div class="print-opt"><div class="name">Screen print</div><div class="desc">1–4 colors, front or back</div></div>
+            <div class="print-opt"><div class="name">DTF transfer</div><div class="desc">Full color, any placement</div></div>
+          </div>
+
+          <div class="price-block"><div class="amount">₱299</div><div class="unit">starting / piece</div></div>
+          <button class="cta-btn quote-link-btn" onclick="goTo('quote')">Request a quote for this →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============== CAPS ============== -->
+<div class="page" id="page-caps">
+  <section class="block tight">
+    <div class="wrap">
+      <div class="product-layout">
+        <div class="model-visual" style="background:linear-gradient(160deg,#ffd400,#8a6b00)">
+          <div class="reg tl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div>
+          <div class="reg br"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div>
+          <div class="label mono" style="color:rgba(20,21,26,0.75)">MODEL — STRUCTURED 6-PANEL</div>
+        </div>
+        <div>
+          <div class="eyebrow">Caps</div>
+          <h3 class="product-title">Structured 6-Panel</h3>
+          <p class="product-sub">Our one reliable cap brand and model — mid-profile, adjustable snapback.</p>
+
+          <h3 class="field-title mono">Popular colors</h3>
+          <div class="color-row">
+            <div class="dot" style="background:#14151a" data-name="Black"></div>
+            <div class="dot" style="background:#f2eee2" data-name="White"></div>
+            <div class="dot" style="background:#3a4a63" data-name="Navy"></div>
+          </div>
+
+          <h3 class="field-title mono">Printing / embroidery options</h3>
+          <div class="print-options">
+            <div class="print-opt"><div class="name">Embroidery</div><div class="desc">Front panel logo, up to 6 colors</div></div>
+            <div class="print-opt"><div class="name">DTF patch</div><div class="desc">Full color, heat-applied</div></div>
+          </div>
+
+          <div class="price-block"><div class="amount">₱279</div><div class="unit">starting / piece</div></div>
+          <button class="cta-btn quote-link-btn" onclick="goTo('quote')">Request a quote for this →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============== REQUEST A QUOTE ============== -->
+<div class="page" id="page-quote">
+  <section class="block tight" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="quote-layout">
+        <div class="quote-side">
+          <div class="eyebrow">Request a quote</div>
+          <h2>Tell us what<br>you're printing.</h2>
+          <p>Fill this in and we'll send back pricing and a mockup — usually within one working day.</p>
+          <div class="quote-meta">
+            <div class="m-item"><div class="m-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div><div class="m-text"><b>Name & contact info</b><span>So we know who to send the quote back to.</span></div></div>
+            <div class="m-item"><div class="m-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div><div class="m-text"><b>Product & quantity</b><span>Which line, and how many pieces total.</span></div></div>
+            <div class="m-item"><div class="m-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div><div class="m-text"><b>Sizes, colors & delivery date</b><span>Rough breakdown is fine — we'll confirm before printing.</span></div></div>
+            <div class="m-item"><div class="m-mark"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#14151a" stroke-width="1.4" fill="none"/><line x1="12" y1="1" x2="12" y2="23" stroke="#14151a" stroke-width="1.2"/><line x1="1" y1="12" x2="23" y2="12" stroke="#14151a" stroke-width="1.2"/></svg></div><div class="m-text"><b>Design upload & instructions</b><span>Send your artwork, or ask us for design help.</span></div></div>
+          </div>
+        </div>
+
+        <form class="quote-form" onsubmit="handleSubmit(event)">
+          <div class="form-section">
+            <div class="fs-title">Customer name & contact information</div>
+            <div class="form-grid">
+              <div class="field"><label for="q-name">Full name</label><input id="q-name" type="text" placeholder="Juan dela Cruz" required></div>
+              <div class="field"><label for="q-org">Company / group (optional)</label><input id="q-org" type="text" placeholder="Barangay 123 Fun Run"></div>
+              <div class="field"><label for="q-email">Email</label><input id="q-email" type="email" placeholder="you@email.com" required></div>
+              <div class="field"><label for="q-phone">Phone / Viber</label><input id="q-phone" type="tel" placeholder="09xx xxx xxxx"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="fs-title">Product required & quantity</div>
+            <div class="form-grid">
+              <div class="field"><label for="q-product">Product</label>
+                <select id="q-product">
+                  <option>Men — Heavyweight Tee</option>
+                  <option>Women — Fitted Crop Tee</option>
+                  <option>Junior — Youth Tee</option>
+                  <option>Caps — Structured 6-Panel</option>
+                </select>
+              </div>
+              <div class="field"><label for="q-qty">Quantity</label><input id="q-qty" type="number" min="1" placeholder="e.g. 48"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="fs-title">Sizes, colors & delivery date</div>
+            <div class="form-grid">
+              <div class="field full"><label>Sizes needed</label>
+                <div class="chip-select">
+                  <label><input type="checkbox">XS</label><label><input type="checkbox">S</label>
+                  <label><input type="checkbox">M</label><label><input type="checkbox">L</label>
+                  <label><input type="checkbox">XL</label><label><input type="checkbox">2XL</label>
+                  <label><input type="checkbox">3XL</label>
+                </div>
+              </div>
+              <div class="field"><label for="q-color">Preferred colors</label><input id="q-color" type="text" placeholder="e.g. Black body, white print"></div>
+              <div class="field"><label for="q-deadline">Desired delivery date</label><input id="q-deadline" type="date"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="fs-title">Design upload & additional instructions</div>
+            <div class="form-grid">
+              <div class="field full">
+                <label>Artwork file</label>
+                <label class="upload-drop" for="q-file"><b>Click to upload</b> your logo or design — PNG, AI, or PDF<br>
+                or leave blank to request design assistance
+                <input id="q-file" type="file" style="display:none"></label>
+              </div>
+              <div class="field full"><label for="q-notes">Additional instructions</label><textarea id="q-notes" placeholder="Print placement, ink colors, reference photos, or anything else we should know"></textarea></div>
+            </div>
+          </div>
+
+          <button class="submit-btn" type="submit">Send quote request</button>
+          <p class="form-note">This is a demo form — no data leaves this page.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand"><div class="brand-mark" style="border-color:#ece6d6;"></div><div class="brand-name">PLATEN</div></div>
+    <nav>
+      <a onclick="goTo('home')" href="#">Home</a>
+      <a onclick="goTo('men')" href="#">Men</a>
+      <a onclick="goTo('women')" href="#">Women</a>
+      <a onclick="goTo('junior')" href="#">Junior</a>
+      <a onclick="goTo('caps')" href="#">Caps</a>
+      <a onclick="goTo('quote')" href="#">Request a Quote</a>
+    </nav>
+  </div>
+  <div class="wrap f-bottom">Simple ordering · Reliable quality · Competitive pricing.</div>
+</footer>
+
+<script>
+  function goTo(page){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> goTo(btn.dataset.page));
+  });
+  function handleSubmit(e){
+    e.preventDefault();
+    alert('Thanks! This is a demo form, so nothing was actually sent — wire this up to your email or backend to go live.');
+  }
+</script>
+
+</body>
+</html>
